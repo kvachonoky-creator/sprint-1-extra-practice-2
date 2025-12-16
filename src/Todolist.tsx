@@ -1,6 +1,6 @@
-import {FilterValuesType} from './App';
+import { useState } from "react"
 
-type TaskType = {
+export type TaskType = {
   id: number
   title: string
   isDone: boolean
@@ -10,36 +10,61 @@ type PropsType = {
   title: string
   tasks: Array<TaskType>
   removeTask: (taskId: number) => void
-  changeFilter: (value: FilterValuesType) => void
+  deleteAllTasks: () => void
 }
 
-export const Todolist = (props: PropsType)=> {
+export type FilterValuesType = "all" | "active" | "completed";
+
+
+
+export const Todolist = (props: PropsType) => {
+  let [filter, setFilter] = useState<FilterValuesType>("all");
+
+  const getFilteredTasks = () => {
+    if (filter === "active") {
+      return props.tasks.filter(t => !t.isDone);
+    }
+    if (filter === "completed") {
+      return props.tasks.filter(t => t.isDone);
+    } else {
+      return props.tasks
+    }
+  }
+
+const filteredTasks = getFilteredTasks()
+
+  function changeFilterHandler(value: FilterValuesType) {
+    console.log(value)
+    setFilter(value);
+  }
+
   return <div>
     <h3>{props.title}</h3>
     <div>
-      <input/>
+      <input />
       <button>+</button>
     </div>
     <ul>
       {
-        props.tasks.map(t => <li key={t.id}>
-          <input type="checkbox" checked={t.isDone}/>
+        filteredTasks.map(t => <li key={t.id}>
+          <input type="checkbox" checked={t.isDone} />
           <span>{t.title}</span>
-          <button onClick={ () => { props.removeTask(t.id) } }>x</button>
+          <button onClick={() => { props.removeTask(t.id) }}>x</button>
         </li>)
       }
     </ul>
     <div>
-      <button onClick={ () => { props.changeFilter("all") } }>
+      <button onClick={() => { changeFilterHandler("all") }}>
         All
       </button>
-      <button onClick={ () => { props.changeFilter("active") } }>
+      <button onClick={() => { changeFilterHandler("active") }}>
         Active
       </button>
-      <button onClick={ () => { props.changeFilter("completed") } }>
+      <button onClick={() => { changeFilterHandler("completed") }}>
         Completed
       </button>
     </div>
+    <button onClick={props.deleteAllTasks}>Delete all tasks</button>
   </div>
 }
 
